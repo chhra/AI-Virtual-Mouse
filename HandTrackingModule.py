@@ -3,6 +3,7 @@ import cv2
 import mediapipe as mp
 import time
 import math
+import numpy as np
 
 class handDetector():
     # set up default configurations through the constructor
@@ -66,17 +67,24 @@ class handDetector():
     # This returns a list of five binary digits representing which fingers are extended
     def fingersUP(self):
         fingers = []
-        # Thumb
+        
+        # FIX: Safety check! If no hand is detected, return an empty list or skip
+        if len(self.lmList) == 0:
+            return [0, 0, 0, 0, 0]  # Returns all fingers down if no hand is on screen
+
+        # Thumb (Using 'tipsIds' with the 's'!)
         if self.lmList[self.tipIds[0]][1] > self.lmList[self.tipIds[0]-1][1]:
             fingers.append(1)
         else:
             fingers.append(0)
-        #Fingers
-        for id in range(1,5):
+            
+        # 4 Fingers
+        for id in range(1, 5):
             if self.lmList[self.tipIds[id]][2] < self.lmList[self.tipIds[id]-2][2]:
                 fingers.append(1)
             else:
                 fingers.append(0)
+                
         return fingers
     # It takes two landmark IDs and calculates the exact Euclidean straight-line distance between them using the mathematical formula
     def findDistance(self, p1, p2, img, draw=True, r=15, t=3):
